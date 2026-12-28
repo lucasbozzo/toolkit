@@ -1,6 +1,6 @@
 {
   "name": "@lucasbozzo/oxfmt-config",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Split oxfmt presets: base and TanStack.",
   "license": "UNLICENSED",
   "repository": {
