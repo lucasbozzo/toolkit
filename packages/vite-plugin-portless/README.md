@@ -32,7 +32,33 @@ The plugin needs Vite 8.
 
 ## Install
 
-The package is in GitHub Packages, which needs a token also to install. On your computer, choose one of the two methods.
+There are two sources:
+
+| Source | Token | Versions |
+|---|---|---|
+| Git | None | One tag, such as `0.1.0` |
+| GitHub Packages | Necessary | Semver ranges, such as `^0.1.0` |
+
+### From git, without a token
+
+pnpm builds the package during the installation. Permit that build in the `pnpm-workspace.yaml` of the consumer:
+
+```yaml
+allowBuilds:
+  '@lucasbozzo/vite-plugin-portless@git+https://github.com/lucasbozzo/toolkit.git': true
+```
+
+Install the version that you want:
+
+```bash
+pnpm add -D "git+https://github.com/lucasbozzo/toolkit.git#vite-plugin-portless@0.1.0&path:/packages/vite-plugin-portless"
+```
+
+To upgrade, run the command again with the new tag.
+
+### From GitHub Packages
+
+The package in GitHub Packages is private. GitHub also asks for a token for each public npm package. On your computer, choose one of the two token methods.
 
 Both methods need this line in the `.npmrc` of the consumer:
 
@@ -46,7 +72,7 @@ Then install the package:
 pnpm add -D @lucasbozzo/vite-plugin-portless
 ```
 
-### Token from the GitHub CLI
+#### Token from the GitHub CLI
 
 pnpm reads the token of your `gh` login when it needs one, so you do not keep a token in a file.
 
@@ -77,7 +103,7 @@ chmod 700 ~/.config/pnpm/github-packages-token.sh
 //npm.pkg.github.com/:tokenHelper=/Users/<you>/.config/pnpm/github-packages-token.sh
 ```
 
-### Classic personal access token
+#### Classic personal access token
 
 1. Create a [classic personal access token](https://github.com/settings/tokens) with the `read:packages` scope.
 2. Add it to your user file, `~/.npmrc`. pnpm does not expand a variable such as `${TOKEN}` in the `.npmrc` of a project.
@@ -86,7 +112,7 @@ chmod 700 ~/.config/pnpm/github-packages-token.sh
 //npm.pkg.github.com/:_authToken=<your token>
 ```
 
-### GitHub Actions
+#### GitHub Actions
 
 1. Open the settings of the package on GitHub. Under "Manage Actions access", add the repository of the consumer with the "Read" role.
 2. Give the job the `packages: read` permission.
