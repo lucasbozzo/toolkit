@@ -32,25 +32,58 @@ The plugin needs Vite 8.
 
 ## Install
 
-The package is in GitHub Packages, which needs a token also to install.
+The package is in GitHub Packages, which needs a token also to install. On your computer, choose one of the two methods.
+
+Both methods need this line in the `.npmrc` of the consumer:
+
+```ini
+@lucasbozzo:registry=https://npm.pkg.github.com
+```
+
+Then install the package:
+
+```bash
+pnpm add -D @lucasbozzo/vite-plugin-portless
+```
+
+### Token from the GitHub CLI
+
+pnpm reads the token of your `gh` login when it needs one, so you do not keep a token in a file.
+
+GitHub documents only the classic token for this registry. This method worked with pnpm 12.30.1, but it can stop without notice.
+
+1. Add the scope to your login:
+
+```bash
+gh auth refresh -h github.com -s read:packages
+```
+
+2. Create the script `~/.config/pnpm/github-packages-token.sh`. Replace `/opt/homebrew/bin/gh` with the output of `command -v gh`.
+
+```sh
+#!/bin/sh
+exec /opt/homebrew/bin/gh auth token --hostname github.com
+```
+
+3. Make the script executable:
+
+```bash
+chmod 700 ~/.config/pnpm/github-packages-token.sh
+```
+
+4. Add this line to the `auth.ini` file of pnpm, with the full path of the script. On macOS, the file is `~/Library/Preferences/pnpm/auth.ini`. Do not use `~/.npmrc`, because npm then prints a warning on each command.
+
+```ini
+//npm.pkg.github.com/:tokenHelper=/Users/<you>/.config/pnpm/github-packages-token.sh
+```
+
+### Classic personal access token
 
 1. Create a [classic personal access token](https://github.com/settings/tokens) with the `read:packages` scope.
 2. Add it to your user file, `~/.npmrc`. pnpm does not expand a variable such as `${TOKEN}` in the `.npmrc` of a project.
 
 ```ini
 //npm.pkg.github.com/:_authToken=<your token>
-```
-
-3. Add this line to the `.npmrc` of the consumer:
-
-```ini
-@lucasbozzo:registry=https://npm.pkg.github.com
-```
-
-4. Install the package:
-
-```bash
-pnpm add -D @lucasbozzo/vite-plugin-portless
 ```
 
 ### GitHub Actions
