@@ -1,35 +1,29 @@
 /**
- * Bundles each export of each package the way a consumer imports it, then prints the output.
- * It fails if a package does not declare `"sideEffects": false`, or if an import that nothing
- * uses leaves code in the bundle.
+ * Checks the tree shaking of each entry point of each package, as a consumer imports it. It fails
+ * if a package does not declare `"sideEffects": false`, or if a bare import leaves code in the
+ * bundle. For each export it also prints the code that a consumer gets, for a person to read.
  */
 import { readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-import { rolldown } from 'rolldown'
-
-/** What rolldown writes for a bundle that keeps no code. */
-const EMPTY_MODULE = /^export \{\};$/m
+import { rolldown, type OutputChunk } from 'rolldown'
 
 interface Manifest {
   name: string
   sideEffects?: unknown
-  exports: Record<string, string | { default: string }>
+  exports: Record<string, unknown>
   dependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
 }
 
-interface EntryPoint {
-  specifier: string
-  file: string
-}
+/** What rolldown writes for a bundle that keeps no code. */
+const EMPTY_MODULE = /^export \{\};$/m
 
 /**
- * Returns the code that a consumer's bundle keeps for `source`. It ignores the `sideEffects`
- * flags, so that the flag cannot hide a side effect in the package.
+ * Bundles `source` as a module of a consumer. It ignores the `sideEffects` flags, so that the flag
+ * cannot hide a side effect in the package.
  */
-async function bundle(source: string, directory: string, manifest: Manifest): Promise<string> {
+async function bundle(source: string, directory: string, manifest: Manifest): Promise<OutputChunk> {
   const input = join(directory, 'consumer.js')
   const installed = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })
   const build = await rolldown({
@@ -47,16 +41,11 @@ async function bundle(source: string, directory: string, manifest: Manifest): Pr
   })
   const { output } = await build.generate({ format: 'es' })
   await build.close()
-  return output[0].code.replace(EMPTY_MODULE, '').trim()
+  return output[0]
 }
 
-function entryPoints(directory: string, manifest: Manifest): EntryPoint[] {
-  return Object.entries(manifest.exports)
-    .filter(([path]) => path !== './package.json')
-    .map(([path, target]) => ({
-      specifier: join(manifest.name, path),
-      file: join(directory, typeof target === 'string' ? target : target.default),
-    }))
+function code(chunk: OutputChunk): string {
+  return chunk.code.replace(EMPTY_MODULE, '').trim()
 }
 
 /** Returns one message for each tree-shaking failure of the package in `directory`. */
@@ -65,13 +54,15 @@ async function checkPackage(directory: string): Promise<string[]> {
   const failures: string[] = []
   if (manifest.sideEffects !== false) failures.push(`${manifest.name}: set "sideEffects": false`)
 
-  for (const { specifier, file } of entryPoints(directory, manifest)) {
-    for (const name of Object.keys(await import(pathToFileURL(file).href))) {
-      const from = `from '${specifier}'`
-      const unused = await bundle(`import { ${name} } ${from}`, directory, manifest)
-      if (unused) failures.push(`${specifier} ${name}: an unused import keeps code:\n${unused}`)
+  const paths = Object.keys(manifest.exports).filter((path) => path !== './package.json')
+  for (const specifier of paths.map((path) => join(manifest.name, path))) {
+    const from = `from '${specifier}'`
+    const kept = code(await bundle(`import '${specifier}'`, directory, manifest))
+    if (kept) failures.push(`${specifier}: a bare import keeps code:\n${kept}`)
 
-      const used = await bundle(`export { ${name} } ${from}`, directory, manifest)
+    const { exports } = await bundle(`export * ${from}`, directory, manifest)
+    for (const name of exports) {
+      const used = code(await bundle(`export { ${name} } ${from}`, directory, manifest))
       console.log(`--- import { ${name} } ${from} ---\n${used}\n`)
     }
   }
@@ -88,5 +79,5 @@ if (failures.length > 0) {
   console.error(failures.join('\n'))
   process.exitCode = 1
 } else {
-  console.log('Tree shaking: every unused import leaves an empty bundle.')
+  console.log('Tree shaking: every bare import leaves an empty bundle.')
 }
