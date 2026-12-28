@@ -41,29 +41,41 @@ The package is not published, and the channel is not chosen yet. The repository 
 | GitHub Actions of another repository | `GITHUB_TOKEN`, after you give that repository access to the package | An npm token in a secret | A deploy key or a PAT in a secret |
 | Versions | Semver ranges | Semver ranges | A tag or a commit, no ranges |
 | Work in `toolkit` | A publish step for each release | A publish step for each release | A tag for each release |
-| Work in the consumer | A registry line in `.npmrc` | A token line in `.npmrc` | An `allowBuilds` entry |
+| Work in the consumer | A registry line in `.npmrc`, a token in `~/.npmrc` | A token in `~/.npmrc` | An `allowBuilds` entry |
 
 GitHub Packages gives the free quota of 500 MB of storage on GitHub Free, and 2 GB on GitHub Pro. See [GitHub Packages billing](https://docs.github.com/en/billing/concepts/product-billing/github-packages). Confirm the npm price on [npmjs.com/products](https://www.npmjs.com/products).
 
 ### GitHub Packages
 
-Add these lines to `.npmrc`. Keep the token out of the repository.
+Add this line to the `.npmrc` of the consumer:
 
 ```ini
 @lucasbozzo:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+```
+
+Add the token to your user file, `~/.npmrc`. pnpm does not expand a variable such as `${TOKEN}` in the `.npmrc` of a project.
+
+```ini
+//npm.pkg.github.com/:_authToken=<your token>
 ```
 
 ```bash
 pnpm add -D @lucasbozzo/vite-plugin-portless
 ```
 
+In GitHub Actions, give the job `packages: read` and pass the token as an environment variable:
+
+```yaml
+env:
+  'pnpm_config_//npm.pkg.github.com/:_authToken': ${{ secrets.GITHUB_TOKEN }}
+```
+
 ### Private npm account
 
-Add this line to `.npmrc`:
+Add the token to your user file, `~/.npmrc`:
 
 ```ini
-//registry.npmjs.org/:_authToken=${NPM_TOKEN}
+//registry.npmjs.org/:_authToken=<your token>
 ```
 
 ```bash
