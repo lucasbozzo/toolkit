@@ -22,16 +22,22 @@ pnpm check
 
 ## Release a package
 
-1. Set the new `version` in the `package.json` of the package.
-2. Commit the change and push it to `main`.
-3. Push a tag with the form `<directory in packages>@<version>`:
+[release-please](https://github.com/googleapis/release-please) sets each version and writes each `CHANGELOG.md` from the commit messages.
 
-```bash
-git tag vite-plugin-portless@0.1.0
-```
+1. Push your commits to `main`.
+2. release-please opens a pull request with the next version and the changelog, or updates it.
+3. When you want to release, merge that pull request.
 
-```bash
-git push origin vite-plugin-portless@0.1.0
-```
+The [release workflow](.github/workflows/release.yml) then creates the tag and the GitHub release, runs `pnpm check`, and publishes the package to GitHub Packages.
 
-The [release workflow](.github/workflows/release.yml) runs `pnpm check` and publishes the package to GitHub Packages.
+| Commit that changes a package | Before version 1.0.0 | From version 1.0.0 |
+|---|---|---|
+| `fix:`, `perf:` or `revert:` | Patch | Patch |
+| `feat:` | Minor | Minor |
+| `feat!:` or a `BREAKING CHANGE:` footer | Minor | Major |
+
+A commit such as `docs:` or `chore:` does not open a release pull request.
+
+To add a package, add its directory to `release-please-config.json` and `.release-please-manifest.json`.
+
+One repository setting is necessary. In "Settings > Actions > General", select "Allow GitHub Actions to create and approve pull requests".
