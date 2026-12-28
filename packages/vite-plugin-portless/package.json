@@ -1,0 +1,32 @@
+{
+  "name": "@lucasbozzo/vite-plugin-portless",
+  "version": "0.1.0",
+  "description": "Adds the portless URL to the list that Vite prints when the dev server starts.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasbozzo/toolkit.git",
+    "directory": "packages/vite-plugin-portless"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
+  }
+}
