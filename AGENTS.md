@@ -4,5 +4,6 @@ Everything in this repository MUST be tree shakeable: a consumer's bundle contai
 
 - Publish ES modules only, and set `"sideEffects": false` in each `package.json`.
 - Use named exports, and give each entry point its own path in `exports`.
+- Write no barrel files (modules that only re-export). Point each path in `exports` at the module that declares the code, and import from that module.
 - Keep the top level of a module free of side effects: do the work inside functions.
 - Prove it: bundle one import of the export and read the output.
