@@ -5,6 +5,8 @@ Shareable code for use in multiple projects.
 ## Packages
 
 - [`@lucasbozzo/vite-plugin-portless`](packages/vite-plugin-portless/README.md): prints the portless URL when the Vite dev server starts.
+- [`@lucasbozzo/oxlint-config`](packages/oxlint-config/README.md): split lint presets for base, JSDoc, React and TanStack.
+- [`@lucasbozzo/oxfmt-config`](packages/oxfmt-config/README.md): split format presets for base and TanStack.
 
 ## Work in this repository
 

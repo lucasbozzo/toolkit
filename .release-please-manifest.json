@@ -1,3 +1,5 @@
 {
-  "packages/vite-plugin-portless": "0.1.0"
+  "packages/vite-plugin-portless": "0.1.0",
+  "packages/oxlint-config": "0.0.0",
+  "packages/oxfmt-config": "0.0.0"
 }

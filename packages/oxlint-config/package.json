@@ -1,0 +1,53 @@
+{
+  "name": "@lucasbozzo/oxlint-config",
+  "version": "0.0.0",
+  "description": "Split oxlint presets: base, JSDoc, React and TanStack.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasbozzo/toolkit.git",
+    "directory": "packages/oxlint-config"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./base": {
+      "types": "./dist/base.d.ts",
+      "default": "./dist/base.js"
+    },
+    "./jsdoc": {
+      "types": "./dist/jsdoc.d.ts",
+      "default": "./dist/jsdoc.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./tanstack": {
+      "types": "./dist/tanstack.d.ts",
+      "default": "./dist/tanstack.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "eslint-plugin-jsdoc": "^65.10.3"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.99.0"
+  },
+  "devDependencies": {
+    "oxlint": "^1.99.0",
+    "typescript": "^6.0.2"
+  }
+}
