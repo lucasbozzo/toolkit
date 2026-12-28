@@ -1,0 +1,35 @@
+name: Release
+
+# Publishes one package to GitHub Packages. The tag is `<directory in packages>@<version>`.
+on:
+  push:
+    tags: ['*@*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the pnpm and Node.js versions pinned in package.json, then the dependencies.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          require-lockfile: true
+          cache: true
+      - name: Compare the tag with the version of the package
+        run: |
+          PACKAGE="${GITHUB_REF_NAME%@*}"
+          VERSION="$(PACKAGE="$PACKAGE" node -p "require('./packages/' + process.env.PACKAGE + '/package.json').version")"
+          test "$GITHUB_REF_NAME" = "$PACKAGE@$VERSION"
+          echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
+      - run: pnpm check
+      # A tag checks out no branch, so the git checks of pnpm cannot pass.
+      - run: pnpm --filter "./packages/$PACKAGE" publish --no-git-checks
+        env:
+          'pnpm_config_//npm.pkg.github.com/:_authToken': ${{ secrets.GITHUB_TOKEN }}
