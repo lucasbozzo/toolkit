@@ -20,11 +20,17 @@ Run the typecheck, the build and the tests:
 pnpm check
 ```
 
+## Change the code
+
+`main` accepts changes only through a pull request. The [CI workflow](.github/workflows/ci.yml) runs `pnpm check` on each pull request, and the merge waits until it passes.
+
+GitHub does not start CI by itself on the release pull request. Select "Approve workflows to run" in that pull request.
+
 ## Release a package
 
 [release-please](https://github.com/googleapis/release-please) sets each version and writes each `CHANGELOG.md` from the commit messages.
 
-1. Push your commits to `main`.
+1. Merge your pull requests into `main`.
 2. release-please opens a pull request with the next version and the changelog, or updates it.
 3. When you want to release, merge that pull request.
 
