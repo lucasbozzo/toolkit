@@ -1,0 +1,42 @@
+{
+  "name": "@lucasbozzo/oxfmt-config",
+  "version": "0.0.0",
+  "description": "Split oxfmt presets: base and TanStack.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasbozzo/toolkit.git",
+    "directory": "packages/oxfmt-config"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./base": {
+      "types": "./dist/base.d.ts",
+      "default": "./dist/base.js"
+    },
+    "./tanstack": {
+      "types": "./dist/tanstack.d.ts",
+      "default": "./dist/tanstack.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": {
+    "oxfmt": ">=0.84.0 <1"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.84.0",
+    "typescript": "^6.0.2"
+  }
+}

@@ -7,6 +7,14 @@
   "packages": {
     "packages/vite-plugin-portless": {
       "component": "vite-plugin-portless"
+    },
+    "packages/oxlint-config": {
+      "component": "oxlint-config",
+      "initial-version": "0.1.0"
+    },
+    "packages/oxfmt-config": {
+      "component": "oxfmt-config",
+      "initial-version": "0.1.0"
     }
   }
 }
