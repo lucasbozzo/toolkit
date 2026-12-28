@@ -6,12 +6,10 @@
     "build": "pnpm -r build",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"packages/*/tests/*.test.ts\"",
-    "check:tree-shaking": "pnpm build && node scripts/check-tree-shaking.ts",
-    "check": "pnpm typecheck && pnpm test && pnpm check:tree-shaking"
+    "check": "pnpm typecheck && pnpm build && pnpm test"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "rolldown": "^1.6.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0"
   },

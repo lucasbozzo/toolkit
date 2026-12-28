@@ -14,7 +14,7 @@ Install the dependencies:
 pnpm install
 ```
 
-Run the typecheck, the tests and the tree-shaking check:
+Run the typecheck, the build and the tests:
 
 ```bash
 pnpm check
